@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoNexus | Group 7 Sustainable Energy Visualization</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Data Visualization Team Project Phase III · Group 7</p>
+      <h1>EcoNexus</h1>
+      <p class="subtitle">Exploring the relationship between economic development, energy consumption, renewable transition, and environmental impact from 2000 to 2020.</p>
+    </div>
+    <div class="team-card">
+      <strong>Team Members</strong><br />
+      M144020051 王智杰 · M144020058 黃鈞浩 · M144020061 黃博章
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="panel controls-panel">
+      <h2>Controls</h2>
+      <label for="year-slider">Year: <span id="year-label">2000</span></label>
+      <div class="control-row">
+        <button id="play-button">Play ▶</button>
+        <input id="year-slider" type="range" min="2000" max="2020" value="2000" step="1" />
+      </div>
+      <label for="country-search">Search country</label>
+      <input id="country-search" type="search" placeholder="e.g., Taiwan, China, Brazil" />
+      <label for="region-filter">Region filter</label>
+      <select id="region-filter">
+        <option value="All">All regions</option>
+        <option value="Africa">Africa</option>
+        <option value="Americas">Americas</option>
+        <option value="Asia">Asia</option>
+        <option value="Europe">Europe</option>
+        <option value="Oceania">Oceania</option>
+        <option value="Other">Other</option>
+      </select>
+      <p class="hint">Hover for details. Click a country in the globe or scatter plot to open the national diagnosis panel.</p>
+      <button id="reset-trail-zoom" class="secondary-button">Reset Trail Zoom</button>
+    </section>
+
+    <section class="panel globe-panel">
+      <div class="panel-title">
+        <h2>Global Renewable Energy Distribution</h2>
+        <span>Color = renewable energy share</span>
+      </div>
+      <div id="globe-chart"></div>
+      <div id="legend"></div>
+    </section>
+    
+    <section class="panel zoom-panel hidden" id="zoom-panel">
+      <div class="panel-title">
+        <h2 id="zoom-title">Country Zoom-in</h2>
+        <button id="close-zoom" class="secondary-button">← Back to Global View</button>
+      </div>
+
+      <div id="zoom-summary"></div>
+      <svg id="country-mix-chart"></svg>
+      <svg id="country-trend-chart"></svg>
+    </section>
+
+    <section class="panel generation-panel">
+      <div class="panel-title">
+        <h2>Global Electricity Generation Mix</h2>
+        <span>Fossil · Nuclear · Renewable</span>
+      </div>
+      <svg id="generation-mix-chart"></svg>
+    </section>
+
+    <section class="panel trail-panel">
+      <div class="panel-title">
+        <h2>Design 2 · Dynamic Trails of Green Decoupling</h2>
+        <span>X = weighted GDP per capita · Y = weighted energy intensity</span>
+      </div>
+      <svg id="trail-chart"></svg>
+      <p class="trail-note">Drag on the chart to zoom into a selected region. Downward movement while moving right indicates green decoupling.</p>
+    </section>
+
+    <section class="panel pie-panel">
+      <div class="panel-title">
+        <h2>Renewable Electricity Composition</h2>
+        <span>Click a region in Dynamic Trails</span>
+      </div>
+     <svg id="pie-chart"></svg>
+    </section>
+
+    <section class="panel scatter-panel">
+      <div class="panel-title">
+        <h2>Economic Development vs. Energy Consumption</h2>
+        <span>X = primary energy per capita · Y = GDP per capita</span>
+      </div>
+      <svg id="scatter-chart"></svg>
+    </section>
+
+    <section class="panel detail-panel">
+      <div class="panel-title">
+        <h2>National Diagnosis Dashboard</h2>
+        <span id="selected-country-label">Click a country to inspect details</span>
+      </div>
+      <div id="summary-cards"></div>
+      <svg id="bullet-chart"></svg>
+      <div id="insight-box">
+        <strong>Insight scenario:</strong> Track whether a country becomes richer while reducing energy intensity, and check whether renewable growth is accompanied by lower environmental impact.
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="hidden"></div>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://unpkg.com/topojson-client@3"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
