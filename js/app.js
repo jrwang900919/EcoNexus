@@ -894,7 +894,7 @@ async function init() {
     state.worldMap = LAND;
   }
   setupHeroGlobe();
-  const raw = await d3.csv("energy.csv", cleanRow);
+  const raw = await d3.csv("data/energy.csv", cleanRow);
   state.data = raw.filter(d => valid(d[COLS.year]));
   state.byCountry = d3.group(state.data.sort((a,b)=>d3.ascending(a[COLS.year], b[COLS.year])), d => d[COLS.country]);
   d3.select("#countryList").selectAll("option").data(Array.from(state.byCountry.keys()).sort()).join("option").attr("value", d=>d);
