@@ -1,118 +1,206 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EcoNexus | Group 7 Sustainable Energy Visualization</title>
+  <title>SKYLINE | Global Sustainable Energy Diagnosis</title>
   <link rel="stylesheet" href="style.css" />
+  <script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
 <body>
-  <header class="hero">
-    <div>
-      <p class="eyebrow">Data Visualization Team Project Phase III · Group 7</p>
-      <h1>EcoNexus</h1>
-      <p class="subtitle">Exploring the relationship between economic development, energy consumption, renewable transition, and environmental impact from 2000 to 2020.</p>
+  <div id="cursorGlow"></div>
+
+  <section id="landing" class="landing">
+    <div class="hero-copy">
+      <p class="eyebrow">Data Visualization Team Project Phase III  -  Group 7</p>
+      <h1 style="margin: -5px;">SKYLINE</h1>
+      <div class="team-card" style="border-color: azure;">
+        
+        <div>
+          <span>M144020051 王智杰</span>
+          <span>M144020058 黃鈞浩</span>
+          <span>M144020061 黃博章</span>
+        </div>
+      </div>
+      <h2>A story-driven D3 system for diagnosing global energy transition.</h2>
+      <p class="lede">
+        Click the living Earth to begin. The system moves from global inequality, to transition speed,
+        to country-level diagnosis, then summarizes which countries are clean, risky, or stuck.
+      </p>
+      <div class="question-strip">
+        <span>Who still lacks access?</span>
+        <span>Who pollutes while growing?</span>
+        <span>Who improved fastest?</span>
+        <span>Who needs urgent intervention?</span>
+      </div>
+      <button id="enterBtn" class="primary-btn">Enter the energy cockpit</button>
     </div>
-    <div class="team-card">
-      <strong>Team Members</strong><br />
-      M144020051 王智杰 · M144020058 黃鈞浩 · M144020061 黃博章
+    <div class="hero-visual">
+      <svg id="heroGlobe" aria-label="Interactive globe preview"></svg>
+      <div class="orbit-card top-card">
+        <strong>176</strong><span>countries</span>
+      </div>
+      <div class="orbit-card bottom-card">
+        <strong>2000–2020</strong><span>transition timeline</span>
+      </div>
     </div>
-  </header>
+  </section>
 
-  <main class="dashboard">
-    <section class="panel controls-panel">
-      <h2>Controls</h2>
-      <label for="year-slider">Year: <span id="year-label">2000</span></label>
-      <div class="control-row">
-        <button id="play-button">Play ▶</button>
-        <input id="year-slider" type="range" min="2000" max="2020" value="2000" step="1" />
-      </div>
-      <label for="country-search">Search country</label>
-      <input id="country-search" type="search" placeholder="e.g., Taiwan, China, Brazil" />
-      <label for="region-filter">Region filter</label>
-      <select id="region-filter">
-        <option value="All">All regions</option>
-        <option value="Africa">Africa</option>
-        <option value="Americas">Americas</option>
-        <option value="Asia">Asia</option>
-        <option value="Europe">Europe</option>
-        <option value="Oceania">Oceania</option>
-        <option value="Other">Other</option>
-      </select>
-      <p class="hint">Hover for details. Click a country in the globe or scatter plot to open the national diagnosis panel.</p>
-      <button id="reset-trail-zoom" class="secondary-button">Reset Trail Zoom</button>
-    </section>
+  <main id="app" class="app hidden">
+    <aside class="story-panel">
+      <div class="brand-mini">SKYLINE<span>DARK ANALYTIC PANEL</span></div>
+      <section class="story-step active" data-scene="overview">
+        <span>01</span>
+        <h3>Globe</h3>
+        <p>Use the globe to inspect where access, carbon pressure, and clean electricity are concentrated.</p>
+      </section>
+      <section class="story-step" data-scene="gap">
+        <span>02</span>
+        <h3>Access Gap</h3>
+        <p>Compare electricity access with clean cooking access and GDP per capita.</p>
+      </section>
+      <section class="story-step" data-scene="transition">
+        <span>03</span>
+        <h3>Transition</h3>
+        <p>Discover countries with fast renewable growth or continued fossil dependence.</p>
+      </section>
+      <section class="story-step" data-scene="diagnosis">
+        <span>04</span>
+        <h3>Diagnosis</h3>
+        <p>Rank countries by risk type and intervention priority.</p>
+      </section>
 
-    <section class="panel globe-panel">
-      <div class="panel-title">
-        <h2>Global Renewable Energy Distribution</h2>
-        <span>Color = renewable energy share</span>
-      </div>
-      <div id="globe-chart"></div>
-      <div id="legend"></div>
-    </section>
-    
-    <section class="panel zoom-panel hidden" id="zoom-panel">
-      <div class="panel-title">
-        <h2 id="zoom-title">Country Zoom-in</h2>
-        <button id="close-zoom" class="secondary-button">← Back to Global View</button>
-      </div>
+      <div class="sidebar-controls">
+        <div class="sidebar-control-card">
+          <label>
+            Year <strong id="yearLabel">2020</strong>
+            <input type="range" id="yearSlider" min="2000" max="2020" value="2020" step="1" />
+          </label>
+          <div class="sidebar-button-row">
+            
+            <button id="backCoverBtn" class="secondary-btn compact-btn" title="Return to the opening Earth screen">Back</button>
+          </div>
+        </div>
 
-      <div id="zoom-summary"></div>
-      <svg id="country-mix-chart"></svg>
-      <svg id="country-trend-chart"></svg>
-    </section>
+        <div class="sidebar-control-card">
+          <label>
+            Globe metric
+            <select id="metricSelect" title="Choose the variable shown by globe bubble color and size">
+              <option value="access">Electricity access (% population)</option>
+              <option value="cleanCooking">Clean cooking access (% population)</option>
+              <option value="lowCarbon">Low-carbon electricity (% of electricity)</option>
+              <option value="co2">CO₂ emissions (kt, latest available)</option>
+              <option value="energyIntensity">Energy intensity (MJ/$2017 PPP GDP)</option>
+              <option value="renewCap">Renewable capacity per capita (W/person)</option>
+            </select>
+          </label>
+        </div>
 
-    <section class="panel generation-panel">
-      <div class="panel-title">
-        <h2>Global Electricity Generation Mix</h2>
-        <span>Fossil · Nuclear · Renewable</span>
+        <div class="sidebar-control-card">
+          <label>
+            Search country
+            <input id="countrySearch" type="search" placeholder="Type country name, e.g., India" list="countryList" />
+            <datalist id="countryList"></datalist>
+          </label>
+        </div>
       </div>
-      <svg id="generation-mix-chart"></svg>
-    </section>
+      <div class="mini-help">Tip: click any country dot, table row, or search result to update all charts. Use Compare to keep several countries in the timeline.</div>
+      <div class="compare-box">
+        <h4>Compare basket</h4>
+        <div id="compareBasket" class="compare-basket"></div>
+        <button id="clearCompareBtn" class="secondary-btn small-btn">Clear</button>
+      </div>
+    </aside>
 
-    <section class="panel trail-panel">
-      <div class="panel-title">
-        <h2>Design 2 · Dynamic Trails of Green Decoupling</h2>
-        <span>X = weighted GDP per capita · Y = weighted energy intensity</span>
-      </div>
-      <svg id="trail-chart"></svg>
-      <p class="trail-note">Drag on the chart to zoom into a selected region. Downward movement while moving right indicates green decoupling.</p>
-    </section>
+    <section class="dashboard">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Interactive D3 Web Visualization</p>
+          <h2 id="sceneTitle">Global Energy Transition Cockpit</h2>
+        </div>
+        </header>
 
-    <section class="panel pie-panel">
-      <div class="panel-title">
-        <h2>Renewable Electricity Composition</h2>
-        <span>Click a region in Dynamic Trails</span>
-      </div>
-     <svg id="pie-chart"></svg>
-    </section>
+      <section class="kpi-grid">
+        <div class="kpi"><span>Global median electricity access</span><strong id="kpiAccess">–</strong></div>
+        <div class="kpi"><span>Median low-carbon electricity</span><strong id="kpiLowCarbon">–</strong></div>
+        <div class="kpi"><span>Median energy intensity</span><strong id="kpiIntensity">–</strong></div>
+        <div class="kpi"><span>Countries with full access</span><strong id="kpiFullAccess">–</strong></div>
+      </section>
 
-    <section class="panel scatter-panel">
-      <div class="panel-title">
-        <h2>Economic Development vs. Energy Consumption</h2>
-        <span>X = primary energy per capita · Y = GDP per capita</span>
-      </div>
-      <svg id="scatter-chart"></svg>
-    </section>
+      <section class="main-grid">
+        <div class="viz-card globe-card">
+          <div class="card-head">
+            <div><h3>1. Clickable Energy Earth</h3><p id="globeSubtitle">Bubble size and color respond to the selected metric.</p></div>
+            <div><div class="legend" id="metricLegend"></div><div class="size-legend"><span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span><span>size = population class</span></div></div>
+          </div>
+          <svg id="mainGlobe"></svg>
+        </div>
 
-    <section class="panel detail-panel">
-      <div class="panel-title">
-        <h2>National Diagnosis Dashboard</h2>
-        <span id="selected-country-label">Click a country to inspect details</span>
-      </div>
-      <div id="summary-cards"></div>
-      <svg id="bullet-chart"></svg>
-      <div id="insight-box">
-        <strong>Insight scenario:</strong> Track whether a country becomes richer while reducing energy intensity, and check whether renewable growth is accompanied by lower environmental impact.
-      </div>
+        <div class="viz-card country-card">
+          <div class="card-head">
+            <div><h3 id="countryName">Select a country</h3><p id="countrySummary">All linked charts will update.</p></div>
+            <button id="addCompareBtn" class="secondary-btn small-btn" title="Add this country to compare timeline">Compare</button>
+          </div>
+          <div class="country-score" id="diagnosisBadge">No diagnosis yet</div>
+          <div class="facts" id="countryFacts"></div>
+          <svg id="countryTimeline"></svg>
+          <svg id="mixChart"></svg>
+        </div>
+      </section>
+
+      <section class="analysis-grid">
+        <div class="viz-card">
+          <div class="card-head"><div><h3>2. Access Gap Map</h3><p>Each point is a country-year. Brushing mentally: bottom-left means development pressure.</p></div></div>
+          <svg id="gapScatter"></svg>
+          <div id="brushSummary" class="interaction-summary">Brush the scatterplot to summarize a group of countries.</div>
+        </div>
+        <div class="viz-card">
+          <div class="card-head"><div><h3>3. Transition Movers</h3><p>Ranking countries by improvement from 2000 to 2020.</p></div></div>
+          <div class="toggle-row">
+            <button class="chip active" data-rank="lowCarbonDelta">Low-carbon gain</button>
+            <button class="chip" data-rank="accessDelta">Electricity access gain</button>
+            <button class="chip" data-rank="renewableDelta">Renewable TWh gain</button>
+          </div>
+          <svg id="moverChart"></svg>
+        </div>
+      </section>
+
+      <section class="viz-card diagnosis-card">
+        <div class="card-head">
+          <div><h3>4. Final Diagnosis Table</h3><p>Auto-classified countries for presentation-ready conclusions.</p></div>
+          <button id="exportBtn" class="secondary-btn">Copy insight sentence</button>
+        </div>
+        <div class="method-box">
+          <strong>Diagnosis logic:</strong> countries are first classified by thresholds: Access gap = electricity access &lt; 80% or clean cooking &lt; 60%; Green leader = low-carbon electricity ≥ 65% and energy intensity ≤ 4.5; Carbon-heavy developed = GDP/capita &gt; $12,000, high CO₂ pressure, and low-carbon electricity &lt; 45%; Efficiency warning = energy intensity &gt; 7.5; otherwise Transition opportunity.
+          <br><strong>Sorting logic:</strong> the table is sorted by Priority Score from high to low. Priority Score = the largest warning signal among access gap, carbon pressure, energy-intensity pressure, and low-carbon gap. Higher score means the country should be discussed earlier in the presentation. CO₂ and energy intensity use the latest available value up to the selected year when the selected-year value is missing.
+        </div>
+        <div class="filter-row">
+          <button class="filter-chip active" data-filter="All">All</button>
+          <button class="filter-chip" data-filter="Access gap">Access gap</button>
+          <button class="filter-chip" data-filter="Carbon-heavy developed">Carbon-heavy</button>
+          <button class="filter-chip" data-filter="Efficiency warning">Efficiency warning</button>
+          <button class="filter-chip" data-filter="Green leader">Green leader</button>
+          <button class="filter-chip" data-filter="Transition opportunity">Opportunity</button>
+        </div>
+        <div class="table-wrap">
+          <table id="diagnosisTable">
+            <thead><tr><th>Rank</th><th>Country</th><th>Diagnosis</th><th>Why it matters</th><th>Priority</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="conclusion">
+        <h3>Presentation conclusion</h3>
+        <p id="finalInsight">
+          SKYLINE helps users move from a beautiful global overview to a concrete diagnostic list:
+          energy transition is not only about more renewables, but also about access, efficiency, and carbon pressure.
+        </p>
+      </section>
     </section>
   </main>
 
-  <div id="tooltip" class="hidden"></div>
-
-  <script src="https://d3js.org/d3.v7.min.js"></script>
-  <script src="https://unpkg.com/topojson-client@3"></script>
-  <script src="js/app.js"></script>
+  <div id="tooltip" class="tooltip hidden"></div>
+  <script src="app.js"></script>
 </body>
 </html>
